@@ -1,31 +1,30 @@
-import { StyleSheet, View } from 'react-native';
-import { colors, radius } from './theme';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
+import { colors } from './theme';
 
 interface ProgressBarProps {
   value: number;
 }
 
+// Determinate progress: value goes from 0 to 1
 export default function ProgressBar({ value }: ProgressBarProps) {
-  const progress = Math.min(1, Math.max(0, value));
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Animating width can't use the native driver
+    Animated.timing(anim, { toValue: value, duration: 300, useNativeDriver: false }).start();
+  }, [value, anim]);
+
+  const width = anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
 
   return (
     <View style={styles.track}>
-      <View style={[styles.fill, { width: `${progress * 100}%` }]} />
+      <Animated.View style={[styles.fill, { width }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: {
-    width: '100%',
-    height: 8,
-    overflow: 'hidden',
-    borderRadius: radius.pill,
-    backgroundColor: '#dfe7f1',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: radius.pill,
-    backgroundColor: colors.brand,
-  },
+  track: { height: 6, borderRadius: 3, backgroundColor: '#e0e0e5', overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 3, backgroundColor: colors.brand },
 });
