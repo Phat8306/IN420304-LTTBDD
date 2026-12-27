@@ -15,8 +15,9 @@ export interface Cafe {
   ratingCounts: number[];
 }
 
+// A cafe plus its distance (km) from the user, once the location is known
 export interface CafeWithDistance extends Cafe {
-  km?: number;
+  km?: number | null;
 }
 
 // Screens inside the stack of the first tab
@@ -28,6 +29,7 @@ export type RootStackParamList = {
 // Bottom tabs; the Explore tab holds the stack above
 export type TabParamList = {
   Explore: NavigatorScreenParams<RootStackParamList>;
+  Map: undefined;
   Favorites: undefined;
   Profile: undefined;
 };
